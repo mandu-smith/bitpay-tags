@@ -343,3 +343,31 @@
     )
   )
 )
+
+;; Cancel a payment tag (creator only)
+(define-public (cancel-payment-tag (tag-id uint))
+  (let ((tag-data (unwrap! (map-get? payment-tags { id: tag-id }) (err ERR-NOT-FOUND))))
+    (begin
+      ;; Input validation
+      (asserts! (> tag-id u0) (err ERR-INVALID-AMOUNT))
+      (asserts! (<= tag-id (var-get tag-counter)) (err ERR-NOT-FOUND))
+      ;; Authorization check
+      (asserts! (is-eq tx-sender (get creator tag-data)) (err ERR-UNAUTHORIZED))
+      ;; State validation
+      (asserts! (is-eq (get state tag-data) STATE-PENDING) (err ERR-NOT-PENDING))
+      ;; Update tag state
+      (map-set payment-tags { id: tag-id }
+        (merge tag-data { state: STATE-CANCELED })
+      )
+      ;; Update statistics
+      (increment-stat "tags-canceled")
+      ;; Emit cancellation event
+      (print {
+        event: "payment-tag-canceled",
+        tag-id: tag-id,
+        creator: tx-sender,
+      })
+      (ok tag-id)
+    )
+  )
+)
