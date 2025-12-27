@@ -46,3 +46,54 @@
 
 ;; Contract deployer for administrative functions
 (define-constant CONTRACT-DEPLOYER tx-sender)
+
+;; Maximum expiration time (30 days in blocks, ~10 min per block)
+(define-constant MAX-EXPIRATION-BLOCKS u4320)
+
+;; Maximum number of tags per user for efficient indexing
+(define-constant MAX-TAGS-PER-USER u100)
+
+;; Minimum payment amount to prevent spam (0.00001 sBTC)
+(define-constant MIN-PAYMENT-AMOUNT u1000)
+
+;; Data Storage
+
+;; Core payment tag storage
+(define-map payment-tags
+  { id: uint }
+  {
+    creator: principal,
+    recipient: principal,
+    amount: uint,
+    created-at: uint,
+    expires-at: uint,
+    memo: (optional (string-ascii 256)),
+    state: (string-ascii 16),
+    payment-tx: (optional (buff 32)),
+    payment-block: (optional uint),
+  }
+)
+
+;; Creator index for efficient querying
+(define-map creator-index
+  { creator: principal }
+  {
+    tag-ids: (list 100 uint),
+    count: uint,
+  }
+)
+
+;; Recipient index for efficient querying
+(define-map recipient-index
+  { recipient: principal }
+  {
+    tag-ids: (list 100 uint),
+    count: uint,
+  }
+)
+
+;; Contract statistics
+(define-map contract-stats
+  { key: (string-ascii 32) }
+  { value: uint }
+)
