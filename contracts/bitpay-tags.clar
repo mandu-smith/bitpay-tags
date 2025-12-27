@@ -42,7 +42,7 @@
 
 ;; Contract Configuration
 ;; sBTC token contract address (update with actual mainnet address)
-(define-constant SBTC-CONTRACT 'ST1F7QA2MDF17S807EPA36TSS8AMEFY4KA9TVGWXT.sbtc-token)
+(define-constant SBTC-CONTRACT 'SM3VDXK3WZZSA84XXFKAFAF15NNZX32CTSG82JFQ4.sbtc-token)
 
 ;; Contract deployer for administrative functions
 (define-constant CONTRACT-DEPLOYER tx-sender)
