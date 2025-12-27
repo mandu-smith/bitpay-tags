@@ -147,3 +147,51 @@
       (current-list (get tag-ids current-data))
       (current-count (get count current-data))
     )
+
+    (match (as-max-len? (append current-list tag-id) u100)
+      new-list (begin
+        (map-set recipient-index { recipient: recipient } {
+          tag-ids: new-list,
+          count: (+ current-count u1),
+        })
+        true
+      )
+      false
+    )
+  )
+)
+
+;; Check if tag has expired
+(define-private (is-tag-expired (expires-at uint))
+  (>= stacks-block-height expires-at)
+)
+
+;; Increment contract statistics
+(define-private (increment-stat (stat-key (string-ascii 32)))
+  (let ((current-value (default-to u0 (get value (map-get? contract-stats { key: stat-key })))))
+    (map-set contract-stats { key: stat-key } { value: (+ current-value u1) })
+  )
+)
+
+;; Read-Only Functions
+
+;; Get current tag counter
+(define-read-only (get-tag-counter)
+  (var-get tag-counter)
+)
+
+;; Get specific payment tag details
+(define-read-only (get-payment-tag (tag-id uint))
+  (match (map-get? payment-tags { id: tag-id })
+    tag-data (ok tag-data)
+    (err ERR-NOT-FOUND)
+  )
+)
+
+;; Get tags created by a specific user
+(define-read-only (get-creator-tags (creator principal))
+  (match (map-get? creator-index { creator: creator })
+    index-data (ok (get tag-ids index-data))
+    (ok (list))
+  )
+)
