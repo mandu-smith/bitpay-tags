@@ -97,3 +97,53 @@
   { key: (string-ascii 32) }
   { value: uint }
 )
+
+;; State Variables
+(define-data-var tag-counter uint u0)
+(define-data-var contract-paused bool false)
+
+;; Internal Helper Functions
+
+;; Add tag ID to creator's index
+(define-private (add-to-creator-index
+    (creator principal)
+    (tag-id uint)
+  )
+  (let (
+      (current-data (default-to {
+        tag-ids: (list),
+        count: u0,
+      }
+        (map-get? creator-index { creator: creator })
+      ))
+      (current-list (get tag-ids current-data))
+      (current-count (get count current-data))
+    )
+    (match (as-max-len? (append current-list tag-id) u100)
+      new-list (begin
+        (map-set creator-index { creator: creator } {
+          tag-ids: new-list,
+          count: (+ current-count u1),
+        })
+        true
+      )
+      false
+    )
+  )
+)
+
+;; Add tag ID to recipient's index
+(define-private (add-to-recipient-index
+    (recipient principal)
+    (tag-id uint)
+  )
+  (let (
+      (current-data (default-to {
+        tag-ids: (list),
+        count: u0,
+      }
+        (map-get? recipient-index { recipient: recipient })
+      ))
+      (current-list (get tag-ids current-data))
+      (current-count (get count current-data))
+    )
